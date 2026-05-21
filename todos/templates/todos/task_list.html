@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Todo App</title>
+    <style>
+        body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 0 20px; }
+        .completed span { text-decoration: line-through; color: gray; }
+        li { margin: 10px 0; display: flex; align-items: center; gap: 10px; }
+        input[type="text"] { padding: 8px; width: 70%; }
+        button { padding: 8px 12px; cursor: pointer; }
+        .delete { color: red; background: none; border: none; font-size: 18px; }
+    </style>
+</head>
+<body>
+    <h1>My Todos</h1>
+
+    <form method="post" action="{% url 'task_add' %}">
+        {% csrf_token %}
+        <input type="text" name="title" placeholder="Add a new task..." required>
+        <button type="submit">Add</button>
+    </form>
+
+    <ul style="padding: 0; list-style: none; margin-top: 20px;">
+        {% for task in tasks %}
+        <li class="{% if task.completed %}completed{% endif %}">
+            <a href="{% url 'task_toggle' task.pk %}">
+                {{ task.completed|yesno:"✅,⬜" }}
+            </a>
+            <span>{{ task.title }}</span>
+            <form method="post" action="{% url 'task_delete' task.pk %}" style="margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="delete">🗑</button>
+            </form>
+        </li>
+        {% empty %}
+            <p>No tasks yet. Add one above!</p>
+        {% endfor %}
+    </ul>
+</body>
+</html>
